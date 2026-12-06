@@ -61,7 +61,7 @@ function actionName(action, catalog) {
   const [kind, value] = Object.entries(action).find(([key]) => key !== 'condition') ?? ['', {}];
   const id = value.spellId;
   if (id) {
-    const name = catalog[`s${id.spellId}`]?.[0] ?? catalog[`i${id.itemId}`]?.[0] ??
+    const name = catalog[`s${id.spellId}`]?.[0] ?? catalog[`i${id.itemId}`]?.[0] ?? catalog[`o${id.otherId}`]?.[0] ??
       (id.otherId === 'OtherActionResourcePotion' ? 'Resource potion' : 'Spell ' + (id.spellId ?? id.itemId));
     if (id.tag === 1 && id.spellId === 14266) return 'Queue ' + name;
     if (kind === 'multidot') return `${name} (up to ${value.maxDots} targets)`;
@@ -82,6 +82,43 @@ function prepullTime(item) {
   return durationSeconds(item.doAtValue.const.val);
 }
 
+// Plain-English "when to use it" lines from the rotation guide, keyed by APL row id.
+const trackNote = 'Cast the one that matches the boss’s creature type.';
+const aplGuide = {
+  'apl-prepull-1': 'Track the boss’s creature type. With Improved Tracking 5/5 this adds damage against it: about +55 DPS.',
+  'apl-prepull-2': 'Hunter’s Mark is up before the first shot.',
+  'apl-prepull-3': 'To get to your spot. The sim never casts Aspect of the Hawk.',
+  'apl-prepull-4': 'Walk to about 11.7 yards from the boss: your shooting spot.',
+  'apl-prepull-5': 'Single target. It lands right as the pull starts.',
+  'apl-prepull-6': 'Single target, fight 15 s or longer. The potion buff covers the opener.',
+  'apl-prepull-7': 'Skyborne racial. Its buff is up for the pull.',
+  'apl-priority-1': 'Last 2.25 seconds of the fight, standing in melee (5 yards).',
+  'apl-priority-2': 'Last 0.25 seconds, within 10 yards (last-chance use).',
+  'apl-priority-3': 'Mana at 83% or lower and more than 13 seconds left.',
+  'apl-priority-4': 'Mana at 80% or lower.',
+  'apl-priority-5': 'Single target, more than 20 s left, and either mana at 75%+ or 100 s or less left in the fight.',
+  'apl-priority-6': 'Hunter’s Mark is not on the target.',
+  'apl-priority-7': 'Whenever it’s ready. Top damage priority.',
+  'apl-priority-8': 'Only with 2+ targets or the last 12 seconds, and you’re in melee.',
+  'apl-priority-9': 'Trinkets, Rapid Fire and so on, on cooldown. The sim fires them automatically.',
+  'apl-priority-10': 'Single target, more than 2 s left, ready in 0.5 s or less.',
+  'apl-priority-11': 'In melee (5 yards) and more than 12 s left.',
+  'apl-priority-12': 'Max rank. Melee filler when you’re not low on mana.',
+  'apl-priority-13': 'Same filler, used instead of the max rank when mana is under 15% and more than 30 s are left.',
+  'apl-priority-14': 'Keep it up on every target (more than 2 s left). Don’t overlap it.',
+  'apl-priority-15': 'On cooldown, unless mana is under 8% with more than 60 s left.',
+  'apl-priority-16': 'Rank 1, on cooldown. The sim uses Rank 1 to save mana.',
+  'apl-priority-17': 'Queue it so it lands on your next melee swing.',
+  'apl-priority-18': 'Walk in and out for a melee swing when it fits. See the Weave group.',
+  'apl-group-1-1': 'If the GCD has 0.45 s or less left, wait for it instead of starting something new.',
+  'apl-group-1-2': 'Wait about 0.55 s at melee range so the swing actually goes off.',
+  'apl-group-1-3': 'Walk in only if the trip fits: the next Auto Shot must be more than 0.8 s away (0.5 s with 2+ targets), and you must get in, swing and get back before it’s due.',
+  'apl-group-1-4': 'Walk straight back to 11.7 yards and keep shooting.',
+  'apl-group-1-5': 'Time your walk-in so you arrive just as your melee swing is ready (about 0.2 s early).',
+  'apl-group-2-1': trackNote, 'apl-group-2-2': trackNote, 'apl-group-2-3': trackNote, 'apl-group-2-4': trackNote,
+  'apl-group-2-5': trackNote, 'apl-group-2-6': trackNote, 'apl-group-2-7': trackNote,
+};
+
 /** rows: [{item, label, id}] */
 function addApl(rows, title, catalog, expanded = false) {
   const section = document.createElement('details');
@@ -98,6 +135,11 @@ function addApl(rows, title, catalog, expanded = false) {
     order.textContent = label;
     const name = document.createElement('span');
     name.textContent = actionName(item.action, catalog) + (item.hide ? ' (disabled)' : '');
+    if (aplGuide[id]) {
+      const when = document.createElement('small');
+      when.textContent = aplGuide[id];
+      name.append(when);
+    }
     const details = document.createElement('details');
     const caption = document.createElement('summary');
     caption.textContent = item.action.condition ? 'Conditions and settings' : 'Action settings';
@@ -278,27 +320,28 @@ function drawDistance(moves, from, to) {
 // [event index, title, copy, optional stop time]. Indices point into trace.json events.
 
 const openerTour = [
-  [0, 'Set up before the pull', 'Your hunter puts up Aspect of the Hawk and settles at 11.67 yd. (Your sim does this at −20 s; the replay starts at −5 s to skip the wait, and Aspect lasts until cancelled.) Hunter’s Mark goes on at −3.30 s.'],
-  [3, 'Pre-cast Aimed Shot', 'Aimed Shot starts casting at −1.70 s. The sim uses Major Frenzy Potion at −1.50 s while the cast is underway. Aimed Shot completes at 0.01 s and its damage lands at 0.30 s.'],
-  [7, 'Apply Serpent Sting at range', 'At 0.01 s the log records Aimed Shot completing, then Rapid Fire, then Serpent Sting, all at the same displayed timestamp. You are still at 11.67 yd.'],
-  [8, 'Watch for the Auto Shot', 'The first Auto Shot fires at 0.43 s and hits at 0.72 s. In this run you stay at range until 0.99 s. Use the Auto Shot timer to follow the recorded shot timing.'],
-  [11, 'Queue Raptor Strike and walk in', 'At 0.99 s the sim uses Dense Dynamite and queues Raptor Strike, and the walk toward 4.60 yd begins at the same displayed time. Queueing Raptor Strike is separate from the swing that delivers it.'],
-  [12, 'Swing as you reach melee', 'At 1.94 s, at the 5 yd melee boundary, the queued Raptor Strike lands as the melee attack. Strider Kick follows at the same displayed timestamp. The next weave may use a different melee action.'],
-  [14, 'Walk back to shooting range', 'At 2.34 s you start back out from 4.60 yd. The walk takes about 0.78 s. Wait until you are back at shooting range before using a ranged attack.'],
-  [15, 'Resume ranged attacks', 'Arcane Shot fires at 3.44 s, followed by Auto Shot at 3.95 s. The next walk-in starts at 4.07 s and produces a normal melee swing in this run. Your APL re-checks every weave as the fight goes on.'],
+  [0, 'Set up before the pull', 'Your sim tracks the boss’s creature type at −24 s (Track Dragonkin here; with Improved Tracking 5/5 it is worth about 55 DPS), puts on Aspect of the Cheetah at −20 s and walks to 11.67 yd at −19 s. The replay starts at −7 s to skip the wait, so all three show at −7 s. Aspect of the Hawk is never cast.'],
+  [3, 'Elemental Blessing', 'At −6 s you use Elemental Blessing, the Skyborne racial, so its buff is up for the pull. In this run its extra speed lasts until 9.49 s, so the first weaves walk a little faster: 0.69 s per crossing instead of 0.79 s.'],
+  [4, 'Hunter’s Mark and Frenzy Potion', 'Hunter’s Mark goes on at −4.50 s, so it is up before the first shot. Major Frenzy Potion follows at −2.50 s, so its buff covers the opener.'],
+  [6, 'Pre-cast Aimed Shot', 'Aimed Shot starts casting at −1.90 s and finishes at −0.19 s. Its damage lands at 0.10 s, right as the pull starts.'],
+  [8, 'Open at range', 'At 0.00 s the first Auto Shot fires, Rapid Fire goes up, Serpent Sting goes on and Raptor Strike is queued for your next swing, all at the same displayed timestamp. You are still at 11.67 yd.'],
+  [12, 'Walk in after the Auto Shot', 'At 0.50 s the walk from 11.67 yd to 4.50 yd begins. With Elemental Blessing on top of Aspect of the Cheetah it takes 0.69 s. Queueing Raptor Strike is separate from the swing that delivers it.'],
+  [13, 'Raptor Strike, then Immolation Trap', 'At 1.14 s the queued Raptor Strike lands as your swing. Immolation Trap follows at 1.47 s: you are in melee and more than 12 s are left.'],
+  [15, 'Walk back to shooting range', 'At 1.69 s you head back out from 4.50 yd. Wait until you are back at 11.67 yd before using a ranged attack.'],
+  [16, 'Shoot, then weave again', 'Auto Shot fires at 2.84 s and Arcane Shot at 2.94 s. That drops mana to about 82%, so Razorlash Root (83% or lower) goes in at the same moment. The next weave at 3.20 s gets a normal swing at 3.94 s, then Mongoose Bite, your top damage priority, at 4.44 s.'],
 ];
 
-const clipStart = 6.41;
-const clipEnd = 19.13;
+const clipStart = 13.33;
+const clipEnd = 25.82;
 const combatTour = [
-  [21, 'Begin at shooting range', 'At 6.41 s you are back at 11.67 yd after the opener’s two weaves, and your hunter starts casting Aimed Shot. The two timer bars follow the next recorded Auto Shot and melee swing.'],
-  [22, 'Watch Auto Shot fire', 'Auto Shot fires at 6.81 s while Aimed Shot is still casting, and its hit is logged at 7.11 s. Stay at range until the cast finishes.'],
-  [23, 'Finish Aimed Shot', 'Aimed Shot completes at 7.63 s and hits at 7.92 s. You are still at range, so the APL can fit in one more shot before walking in.'],
-  [24, 'Queue Raptor Strike', 'At 8.16 s Raptor Strike is queued to replace your next melee swing. This entry is the queue; the strike itself appears later. Auto Shot fires once more at 8.82 s.'],
-  [26, 'Cross the dead zone', 'Right after that Auto Shot, at 8.91 s, the walk starts at 11.67 yd and heads toward 4.60 yd. Watch the marker cross the gap between shooting range and melee range.'],
-  [27, 'Swing and use Strider Kick', 'At 9.86 s Raptor Strike lands as you reach the 5 yd melee boundary, and Windfury procs on the same swing. Strider Kick follows at 9.94 s.'],
-  [29, 'Head back out', 'At 10.26 s you turn around. Thanks to Strider Kick’s speed boost, the walk from 4.60 yd back to 11.67 yd takes about 0.78 s.'],
-  [46, 'Two more weaves', 'Arcane Shot and Auto Shot fire, then a second weave at 12.00 s gives a normal swing plus Wing Clip. After another Aimed Shot, the third weave at 17.00 s lands a hard-hitting Raptor Strike and Strider Kick. You are back at range at about 19.13 s, where the loop restarts.', 19.13],
+  [38, 'Begin at shooting range', 'At 13.33 s you are at 11.67 yd and start casting Aimed Shot. The two timer bars follow the next recorded Auto Shot and melee swing.'],
+  [39, 'Auto Shot during the cast', 'Auto Shot fires at 13.48 s while Aimed Shot is still casting. Aimed Shot finishes at 14.55 s and hits at 14.84 s. Stay at range until the cast is done.'],
+  [41, 'Queue Raptor Strike', 'At 14.83 s Raptor Strike is queued to replace your next melee swing. Serpent Sting fell off at 15.29 s and goes straight back on at 15.33 s, then Auto Shot fires at 15.37 s.'],
+  [44, 'Cross the dead zone', 'Right after that Auto Shot, at 15.83 s, the walk starts at 11.67 yd and heads to 4.50 yd. With Aspect of the Cheetah it takes 0.79 s.'],
+  [45, 'Raptor Strike and Mongoose Bite', 'At 16.56 s Raptor Strike lands as your swing, and Windfury procs on it. Mongoose Bite, your top damage priority, follows at 16.83 s.'],
+  [47, 'Head back out', 'At 17.11 s you turn around. The walk back to 11.67 yd takes 0.79 s, and Arcane Shot fires at 18.33 s.'],
+  [50, 'A swing with Immolation Trap', 'The second weave starts at 19.83 s. It gets a normal swing at 20.56 s and Immolation Trap on the same moment, because you are in melee and more than 12 s are left.'],
+  [61, 'Aimed Shot, then a Raptor Strike weave', 'Aimed Shot casts from 22.03 s to 23.74 s; Raptor Strike is queued and the walk starts the moment it ends. Raptor Strike lands at 24.48 s with Wing Clip as filler. You are back at range at about 25.82 s, where the loop restarts.', 25.82],
 ];
 
 /* ---------- Spell bar ---------- */
@@ -307,8 +350,10 @@ function buildSpellBar(events, catalog) {
   const tiles = new Map();
   const eventIcons = new Map(events.map(([, , name, icon]) => [name, icon]));
   const groups = [
-    ['At range', [['Auto Shot'], ['Aimed Shot'], ['Serpent Sting', 'Sting', 's13555'], ['Arcane Shot'], ['Multi-Shot', null, 's2643']]],
-    ['In melee', [['Melee swing', 'Swing'], ['Raptor Strike'], ['Strider Kick'], ['Mongoose Bite', 'Bite'], ['Immolation Trap', 'Trap'], ['Wing Clip', null, 's14268']]],
+    ['Before the pull', [['Track Dragonkin', 'Track', 's19879'], ['Aspect of the Cheetah', 'Cheetah', 's5118'],
+      ['Elemental Blessing', 'Blessing', 's1259686'], ["Hunter's Mark", 'Mark', 's14325']]],
+    ['At range', [['Auto Shot'], ['Aimed Shot'], ['Serpent Sting', 'Sting', 's13555'], ['Arcane Shot'], ['Multi-Shot', 'Multi R1', 's2643']]],
+    ['In melee', [['Melee swing', 'Swing'], ['Raptor Strike'], ['Mongoose Bite', 'Bite'], ['Immolation Trap', 'Trap'], ['Wing Clip', null, 's14268']]],
     ['Movement', [['Move in', 'Walk in'], ['Move out', 'Walk out']]],
   ];
   for (const [heading, spells] of groups) {
@@ -325,9 +370,14 @@ function buildSpellBar(events, catalog) {
         picture.src = `icons/${icon}.jpg`;
         picture.alt = '';
         picture.width = picture.height = 42;
-      } else {
+      } else if (name === 'Move in' || name === 'Move out') {
         picture.className = 'move-symbol';
         picture.textContent = name === 'Move in' ? '↘' : '↖';
+        picture.setAttribute('aria-hidden', 'true');
+      } else {
+        // No icon file for this spell yet: show its initials instead.
+        picture.className = 'move-symbol icon-fallback';
+        picture.textContent = name.split(/\s+/).filter(word => /^[A-Z]/.test(word)).map(word => word[0]).join('').slice(0, 2);
         picture.setAttribute('aria-hidden', 'true');
       }
       const caption = document.createElement('small');
@@ -360,8 +410,10 @@ function startReplay({events, moves, mana, duration, catalog, damage, logOrder},
   addApl(prepullRows, 'Before the pull', catalog);
   addApl(apl.priorityList.map((item, index) => ({item, id: `apl-priority-${index + 1}`, label: String(index + 1).padStart(2, '0')})),
     'Combat priority', catalog, true);
-  for (const group of apl.groups) {
-    addApl(group.actions.map((item, index) => ({item, label: String(index + 1).padStart(2, '0')})), `${group.name} group`, catalog);
+  for (const [groupIndex, group] of apl.groups.entries()) {
+    addApl(group.actions.map((item, index) => ({
+      item, id: `apl-group-${groupIndex + 1}-${index + 1}`, label: String(index + 1).padStart(2, '0'),
+    })), `${group.name} group`, catalog);
   }
 
   const attackTrack = kind => {
@@ -378,8 +430,8 @@ function startReplay({events, moves, mana, duration, catalog, damage, logOrder},
   const swings = attackTrack('melee');
   let from = clipStart;
   let to = clipEnd;
-  let first = 21;
-  let last = 46;
+  let first = 0; // first and last event in the current scope; set by setScope()
+  let last = 0;
   let time = from;
   let eventLine = Infinity;
   let eventIndex = first;
@@ -475,21 +527,33 @@ function startReplay({events, moves, mana, duration, catalog, damage, logOrder},
     return next ? `${(next[0] - time).toFixed(2)} s` : '—';
   }
 
-  function describeEvent(kind, detail) {
+  function aplLink(id, text) {
+    const link = document.createElement('a');
+    link.href = `#${id}`;
+    link.textContent = text;
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      revealAplRow(id);
+    });
+    return link;
+  }
+
+  function describeEvent(kind, detail, simTime) {
     const box = $('event-description');
     box.replaceChildren(explanations[kind] ?? '');
+    if (simTime !== undefined) {
+      box.append(` The sim does this at ${secondsLabel(simTime)}; the replay starts at ${secondsLabel(start)} to skip the wait.`);
+    }
     if (!detail) return;
-    const apl = /^(prepull|priority) (\d+)$/.exec(detail);
-    if (apl) {
-      const [, list, number] = apl;
-      const link = document.createElement('a');
-      link.href = `#apl-${list}-${number}`;
-      link.textContent = list === 'priority' ? `APL priority #${number}` : `pre-pull action #${number}`;
-      link.addEventListener('click', event => {
-        event.preventDefault();
-        revealAplRow(`apl-${list}-${number}`);
-      });
-      box.append(' From ', link, '.');
+    // "priority 7", or "prepull 1 > group 2.3" when the line runs a group (group 2, action 3).
+    const source = /^(prepull|priority) (\d+)(?: > group (\d+)\.(\d+))?$/.exec(detail);
+    if (source) {
+      const [, list, number, group, action] = source;
+      box.append(' From ', aplLink(`apl-${list}-${number}`,
+        list === 'priority' ? `APL priority #${number}` : `pre-pull action #${number}`));
+      const groupName = group && apl.groups[group - 1]?.name;
+      if (groupName) box.append(', ', aplLink(`apl-group-${group}-${action}`, `${groupName} group #${action}`));
+      box.append('.');
       return;
     }
     const move = /^([\d.]+) to ([\d.]+) yd · ([\d.]+)s$/.exec(detail);
@@ -501,11 +565,11 @@ function startReplay({events, moves, mana, duration, catalog, damage, logOrder},
   }
 
   function renderEvent() {
-    const [, kind, name, icon, detail] = events[eventIndex];
+    const [, kind, name, icon, detail, simTime] = events[eventIndex];
     const baseName = name.replace(/^(Start|Queue) /, '');
     for (const [spell, tile] of spellTiles) tile.classList.toggle('active', spell === baseName);
     $('event-name').textContent = name;
-    describeEvent(kind, detail);
+    describeEvent(kind, detail, simTime);
     const nextEvent = eventIndex < last ? events[eventIndex + 1] : null;
     $('next-event').textContent = nextEvent
       ? `Up next: ${nextEvent[2]} at ${timeText(nextEvent[0])}`

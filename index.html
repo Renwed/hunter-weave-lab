@@ -33,6 +33,7 @@
     <p class="eyebrow">WoW Forever · Hunter</p>
     <h1>Weave Lab</h1>
     <p class="lede">Watch your hunter’s rotation, then step through the shots, swings and movement that make up each melee weave.</p>
+    <p class="muted">Survival weave with tracking · sims at 1,174.8 DPS. The replay is one seeded run of that setup: 1,177.6 DPS over 2:46.</p>
   </section>
 
   <section class="console" id="replay" aria-labelledby="replay-heading">
@@ -41,7 +42,7 @@
         <p class="eyebrow">Sim replay</p>
         <h2 id="replay-heading">Single-target weave</h2>
       </div>
-      <div class="clock" id="clock" role="timer" aria-label="Replay time">−0:05.00</div>
+      <div class="clock" id="clock" role="timer" aria-label="Replay time">−0:07.00</div>
     </header>
 
     <div class="walkthrough">
@@ -108,18 +109,18 @@
       </div>
 
       <div class="telemetry">
-        <div data-track="ranged"><span>Bow · Auto Shot</span><strong id="auto">—</strong><progress id="auto-bar" max="1" value="0" aria-label="Progress toward next Auto Shot"></progress></div>
+        <div data-track="ranged"><span>Crossbow · Auto Shot</span><strong id="auto">—</strong><progress id="auto-bar" max="1" value="0" aria-label="Progress toward next Auto Shot"></progress></div>
         <div data-track="melee"><span>Two-hander · swing</span><strong id="swing">—</strong><progress id="swing-bar" max="1" value="0" aria-label="Progress toward next melee swing"></progress></div>
-        <div data-track="mana"><span>Mana</span><strong id="mana">—</strong><progress id="mana-bar" max="4440" value="4440" aria-label="Mana"></progress></div>
+        <div data-track="mana"><span>Mana</span><strong id="mana">—</strong><progress id="mana-bar" max="4545" value="4545" aria-label="Mana"></progress></div>
       </div>
 
       <div id="spell-bar" class="spell-bar" role="group" aria-label="Abilities in this replay"></div>
 
       <ol class="weave-phases" aria-label="Weave phases">
-        <li><strong>At range</strong><p>Open with the pre-cast Aimed Shot. In combat the APL fits Aimed Shot, Serpent Sting, Arcane Shot and Multi-Shot around its cooldown and movement rules.</p></li>
-        <li><strong>Walk in</strong><p>Watch for the Auto Shot, then move only when the APL’s weave checks allow it. Your logged melee spot is 4.60 yd.</p></li>
-        <li><strong>In melee</strong><p>Raptor Strike replaces the next white swing. Strider Kick, Immolation Trap, Mongoose Bite and Wing Clip each have their own APL checks.</p></li>
-        <li><strong>Walk out</strong><p>Return to 11.67 yd when the weave group sends you back out, then resume ranged actions as the APL allows.</p></li>
+        <li><strong>At range</strong><p>Open with the pre-cast Aimed Shot. In combat, keep Serpent Sting up and use Aimed Shot, Arcane Shot and Multi-Shot (Rank 1) between Auto Shots.</p></li>
+        <li><strong>Walk in</strong><p>Right after an Auto Shot, walk in only if the trip fits: the next Auto Shot must be more than 0.8 s away. Your logged melee spot is 4.50 yd.</p></li>
+        <li><strong>In melee</strong><p>Raptor Strike replaces the next white swing. Mongoose Bite whenever it lights up, Immolation Trap while more than 12 s are left, and Wing Clip as filler (Rank 1 under 15% mana).</p></li>
+        <li><strong>Walk out</strong><p>Wait about 0.55 s so the swing goes off, then walk straight back to 11.67 yd and keep shooting.</p></li>
       </ol>
 
       <article class="history" aria-labelledby="history-heading">
@@ -141,13 +142,13 @@
             <div class="zone-seg" data-zone="melee"><span>Melee</span></div>
             <div class="zone-seg" data-zone="dead"><span>Dead zone<span class="dz-width"> · 6.67 yd</span></span></div>
             <div class="zone-seg" data-zone="ranged"><span>Ranged</span></div>
-            <span class="zone-pin" style="--at: 4.6" data-zone="melee" title="Where the APL stops to swing">4.60</span>
+            <span class="zone-pin" style="--at: 4.5" data-zone="melee" title="Where the APL stops to swing">4.50</span>
             <span class="zone-pin" style="--at: 11.67" data-zone="ranged" title="Where the APL stops to shoot">11.67</span>
           </div>
           <div class="zone-ticks" aria-hidden="true">
             <span style="--at: 0">0 yd</span><span style="--at: 5">5</span><span style="--at: 11.67">11.67</span><span style="--at: 15">15</span>
           </div>
-          <figcaption>Distance from the boss, centre to centre, as the sim measures it. Pins mark where your APL stops: <b class="t-melee">4.60 yd</b> to swing and <b class="t-ranged">11.67 yd</b> to shoot.</figcaption>
+          <figcaption>Distance from the boss, centre to centre, as the sim measures it. Pins mark where your APL stops: <b class="t-melee">4.50 yd</b> to swing and <b class="t-ranged">11.67 yd</b> to shoot.</figcaption>
         </figure>
 
         <div class="deadzone-grid">
@@ -166,21 +167,22 @@
           <section>
             <h4>What it costs you to weave</h4>
             <ul class="stats">
-              <li><b>7.07 yd</b><span>per crossing (11.67 → 4.60)</span></li>
-              <li><b>1.01 s</b><span>at normal run speed (7 yd/s)</span></li>
-              <li><b>0.78 s</b><span>with Strider Kick’s +30% speed (9.1 yd/s)</span></li>
-              <li><b>47%</b><span>of this fight spent walking: 114 crossings, 107 of 229 s</span></li>
+              <li><b>7.17 yd</b><span>per crossing (11.67 → 4.50)</span></li>
+              <li><b>1.02 s</b><span>at normal run speed (7 yd/s)</span></li>
+              <li><b>0.79 s</b><span>with Aspect of the Cheetah’s +30% speed (9.1 yd/s)</span></li>
+              <li><b>0.69 s</b><span>while Elemental Blessing is up too (10.46 yd/s)</span></li>
+              <li><b>40%</b><span>of this fight spent walking: 84 crossings, 67 of 166 s</span></li>
             </ul>
-            <p>A weave walks the zone twice, which takes about 1.8 to 2 s. You can’t shoot while moving, so the APL only walks in right after an Auto Shot. It also checks that you can swing and get back out before the next shot is due. It will accept delaying that shot by up to about 3 s (the “Max Auto Shot delay” setting). The payoff: Raptor Strike, Strider Kick, Mongoose Bite and white swings did <b>30%</b> of your damage in this run.</p>
+            <p>A weave walks the zone twice, which takes about 1.6 s with Aspect of the Cheetah, plus about 0.55 s waiting for the swing. You can’t shoot while moving, so the APL only walks in right after an Auto Shot, when the next one is more than 0.8 s away. It also checks that you can swing and get back out before the next shot is due. It will accept delaying that shot by up to 2.5 s, or 4 s on a long weave (the “Max Auto Shot delay” settings). The payoff: Raptor Strike, Mongoose Bite and white swings did <b>23%</b> of your damage in this run, or <b>32%</b> counting Wing Clip and the Windfury procs from your swings.</p>
           </section>
         </div>
 
         <section class="tips">
           <h4>Tips in game</h4>
           <ul>
-            <li><b>Walk in right after an Auto Shot fires</b>, so the swing and the walk back fit inside the time before the next shot.</li>
-            <li><b>Stop a little inside melee range.</b> The APL aims for 4.60 yd, not 5, so small movements don’t knock you out of range mid-swing.</li>
-            <li><b>Use Strider Kick before you walk out.</b> Its 3-second speed boost cuts the trip back from about 1.01 s to 0.78 s.</li>
+            <li><b>Walk in right after an Auto Shot fires</b>, and only if the next one is more than 0.8 s away, so the swing and the walk back fit before the next shot.</li>
+            <li><b>Stop a little inside melee range.</b> The APL aims for 4.50 yd, not 5, so small movements don’t knock you out of range mid-swing.</li>
+            <li><b>Keep Aspect of the Cheetah on.</b> The sim puts it on at −20 s and never swaps to Aspect of the Hawk. Its +30% speed cuts each crossing from about 1.02 s to 0.79 s. It dazes you if you take a hit, as the sim shows when your own Sapper Charge goes off at the end.</li>
             <li><b>Use your action bar instead of counting yards.</b> Your shot buttons turn red inside the dead zone. Step back until they light up again and you are right at the edge.</li>
           </ul>
         </section>
@@ -196,7 +198,7 @@
         </div>
         <div class="scrubber">
           <div id="markers" aria-hidden="true"></div>
-          <input type="range" id="seek" step=".01" min="-5" value="-5">
+          <input type="range" id="seek" step=".01" min="-7" value="-7">
         </div>
         <div class="axis" aria-hidden="true" id="axis"></div>
       </div>
@@ -229,9 +231,9 @@
     </div>
     <div id="apl"></div>
     <div class="foot">
-      <p>Playback shows one seeded WoWSims iteration of your exported setup. The timer bars track recorded attack intervals, including time spent moving or waiting. Damage counts when it lands, including projectile travel. Timestamps follow the combat log’s hundredth-of-a-second resolution, and fight length varies between runs.</p>
+      <p>Playback shows one WoWSims iteration (seed 3003) of your exported setup. The timer bars track recorded attack intervals, including time spent moving or waiting. Damage counts when it lands, including projectile travel. Timestamps follow the combat log’s hundredth-of-a-second resolution, and fight length varies between runs.</p>
       <p>Distances are measured centre to centre, as the sim records them, so they include both units’ combat reach. That is why the gap between melee range and shooting range looks wider here than Auto Shot’s 8 yd minimum range. See <a href="#deadzone" data-open="deadzone">What’s the dead zone?</a> for the full breakdown.</p>
-      <p>Dead zone sources: the WoWSims Forever source code, <a href="https://github.com/wowsims/forever/blob/master/sim/core/constants.go" target="_blank" rel="noopener"><code>sim/core/constants.go</code></a> (<code>MaxMeleeRange</code>, <code>MinRangedRange</code>) and its hunter tests for Strider Kick’s speed. Also the forever-hunter wiki, <a href="https://github-wiki-see.page/m/classic-hunter/forever-hunter/wiki/Anatomy-of-Range-Checks" target="_blank" rel="noopener">Anatomy of Range Checks</a>, and Warcraft Wiki, <a href="https://warcraft.wiki.gg/wiki/Dead_zone" target="_blank" rel="noopener">Dead zone</a>. Walking times, crossings and damage shares come from this page’s replay data.</p>
+      <p>Dead zone sources: the WoWSims Forever source code, <a href="https://github.com/wowsims/forever/blob/master/sim/core/constants.go" target="_blank" rel="noopener"><code>sim/core/constants.go</code></a> (<code>MaxMeleeRange</code>, <code>MinRangedRange</code>) and its hunter tests for Aspect of the Cheetah’s speed. Also the forever-hunter wiki, <a href="https://github-wiki-see.page/m/classic-hunter/forever-hunter/wiki/Anatomy-of-Range-Checks" target="_blank" rel="noopener">Anatomy of Range Checks</a>, and Warcraft Wiki, <a href="https://warcraft.wiki.gg/wiki/Dead_zone" target="_blank" rel="noopener">Dead zone</a>. Walking times, crossings and damage shares come from this page’s replay data.</p>
     </div>
   </section>
 </main>

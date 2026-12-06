@@ -322,6 +322,7 @@ progress::-moz-progress-bar { background: var(--bar, var(--accent)); border-radi
   transition: border-color .15s, box-shadow .15s, transform .15s;
 }
 .spell-bar .move-symbol { color: var(--move); font-size: 1.35rem; font-weight: 700; }
+.spell-bar .icon-fallback { color: var(--muted); font: 600 .85rem var(--mono); }
 .spell-bar small { font-size: .72rem; }
 .spell-bar .active { color: var(--text); }
 .spell-bar .active :is(img, .move-symbol) {
@@ -447,6 +448,7 @@ summary { cursor: pointer; font-weight: 700; }
 }
 .apl-row > span:first-child { color: var(--accent); font: .85rem var(--mono); padding-top: .1rem; }
 .apl-row > span:nth-child(2) { font-weight: 600; }
+.apl-row > span:nth-child(2) small { display: block; margin-top: .15rem; font-weight: 400; font-size: .85rem; color: var(--muted); }
 .apl-row.is-disabled > span:nth-child(2) { color: var(--muted); text-decoration: line-through; }
 .apl-row details { margin: 0; padding: .2rem .5rem; font-size: .85rem; background: var(--inset); border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .apl-row details summary { font-weight: 600; color: var(--muted); }
